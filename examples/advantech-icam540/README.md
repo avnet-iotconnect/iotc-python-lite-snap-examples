@@ -6,9 +6,9 @@ This demo enables DeepStream message output (nvmsgconv + nvmsgbroker), publishes
 
 The camera is the [Advantech iCAM-540](https://www.advantech.com/en-us/products/ce666c81-b9fc-4675-b7aa-0c16ce758636/icam-540/mod_090d1ba9-cea5-4fb1-98ab-9029aeb0a7e7): an NVIDIA Jetson Orin NX (8 GB) in a rugged housing behind an 8 MP Sony IMX334 sensor, with JetPack and DeepStream preinstalled. It comes with a motorised 12 mm or 4.4 mm lens and a ring of white LEDs (ICAM-540-30W / -31W) or with a C-mount (ICAM-540-3CN). Gigabit Ethernet and 19 to 24 V DC arrive on M12 connectors; HDMI 2.0 and USB 3.0 are there for setup ([datasheet](https://advdownload.advantech.com/productfile/PIS/ICAM-540/file/ICAM-540-Industrial-AI-Camera_DS%28091224%2920240912092503.pdf); photos by Advantech).
 
-> Looking for the booth demo? See [advantech-icam540-vision-arena](../advantech-icam540-vision-arena/) for multi-stream load control, booth visitor analytics and a ready-made dashboard built on the same bridge.
+> Multi-stream load control, zone and line-crossing analytics and a ready-made dashboard on the same bridge: see [advantech-icam540-vision-arena](../advantech-icam540-vision-arena/).
 >
-> Looking for the VLM demo? See [ask-the-camera](./ask-the-camera/): a 2B vision-language model narrates the booth, answers questions and evaluates alert rules from the cloud, streams video into /IOTCONNECT over KVS, with a booth web page fed by the /IOTCONNECT API.
+> A vision-language model on the camera: see [ask-the-camera](./ask-the-camera/). A 2B VLM describes what the camera sees, answers questions and evaluates alert rules sent from the cloud, streams video into /IOTCONNECT over KVS, and comes with a web page fed by the /IOTCONNECT API.
 
 ---
 
@@ -90,7 +90,7 @@ sudo apt-get install -y tmux
 ```
 
 Notes:
-- If the tmux session already exists, the script attaches instead of exiting.
+- If the tmux session already exists, `start_all_tmux.sh` attaches instead of exiting.
 - The socket window auto‑restarts if the /IOTCONNECT socket process exits.
 
 If you want PeopleNet label mapping, run:
@@ -100,7 +100,7 @@ FORWARDER_LABELS=/opt/nvidia/deepstream/deepstream/samples/models/PeopleNet/labe
   /home/icam-540/sample/repos/iotc-python-lite-snap-examples/examples/advantech-icam540/start_all.sh
 ```
 
-Stop everything started by the script:
+Stop everything started above:
 
 ```bash
 cd /home/icam-540/sample/repos/iotc-python-lite-snap-examples/examples/advantech-icam540 && ./stop_all.sh

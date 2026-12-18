@@ -1,6 +1,6 @@
 # iCAM-540 Vision Arena - DeepStream multi-stream analytics on /IOTCONNECT
 
-A booth demo for the **Advantech iCAM-540** (NVIDIA Jetson Orin) that does two things at once:
+A DeepStream project for the **Advantech iCAM-540** (NVIDIA Jetson Orin) that does two things at once:
 
 1. **Booth analytics on the live camera.** PeopleNet + the NvDCF tracker count people crossing a virtual line into the booth, how many are in the booth zone right now, how long they stay (dwell), how many are "engaged" (stayed longer than N seconds), where the crowd is standing, and when the zone is overcrowded. The zone and line are drawn on the HDMI output by `nvdsanalytics` and can be moved from the cloud.
 2. **A load dial for the Orin.** From the /IOTCONNECT dashboard you add looping 1080p video streams to the same DeepStream batch (1, 4 or 9 tiles), switch models (PeopleNet / ResNet10), switch TensorRT precision (FP32 / FP16 / INT8) and skip frames. The dashboard shows per-stream FPS, total FPS, GPU load, GPU clock, memory bandwidth, module power and temperatures from `tegrastats`, so visitors watch the Jetson fill up as you push it.
@@ -23,13 +23,13 @@ The camera: an [Advantech iCAM-540](https://www.advantech.com/en-us/products/ce6
 
 ---
 
-## The 3-minute booth script
+## What you will see once it runs
 
-1. **"This camera is a Jetson Orin."** Point at the HDMI output: live PeopleNet boxes, tracker IDs, the booth zone polygon and the counting line drawn on the frame.
+1. **The HDMI output.** Live PeopleNet boxes, tracker IDs, the zone polygon and the counting line drawn on the frame.
 2. **Walk across the line.** *Visitors In* ticks up on the dashboard, *At Booth Now* rises, the *Last Event* tile flashes `visitor_in`. Stand still for five seconds: *Engaged* goes to 1 and *Avg Dwell* starts climbing. Walk out: `visitor_out`.
-3. **"Now let's see what the Orin can really do."** Press **Stress** on the dashboard. The screen tiles to 2x2 (camera + three 1080p videos), *Total FPS* jumps, *GPU Load* climbs, *Power* rises. Press **9 streams**: 3x3 tiles, GPU pinned, per-stream FPS drops. The booth counters keep working on the camera tile the whole time.
-4. **"Precision is a cloud setting."** Press **FP16**: same nine streams, FPS roughly doubles, power per inference drops. Press **Every 3rd** to skip frames and watch FPS and load move again.
-5. **"And the model is just a config."** Press **ResNet10**: the 4-class detector (car, bicycle, person, road sign) replaces PeopleNet in a few seconds. Press **Booth** to go back to the clean single-camera view and **Reset** the counters for the next visitor.
+3. **Load the GPU.** Press **Stress** on the dashboard. The screen tiles to 2x2 (camera + three 1080p videos), *Total FPS* jumps, *GPU Load* climbs, *Power* rises. Press **9 streams**: 3x3 tiles, GPU pinned, per-stream FPS drops. The zone counters keep working on the camera tile the whole time.
+4. **Change precision from the cloud.** Press **FP16**: same nine streams, FPS roughly doubles, power per inference drops. Press **Every 3rd** to skip frames and watch FPS and load move again.
+5. **Swap the model.** Press **ResNet10**: the 4-class detector (car, bicycle, person, road sign) replaces PeopleNet in a few seconds. Press **Booth** to go back to the single-camera view and **Reset** the counters.
 
 Every press is a /IOTCONNECT command; the device acks it, regenerates the DeepStream config and restarts the pipeline (3 to 8 seconds with a cached TensorRT engine).
 
@@ -44,7 +44,7 @@ Every press is a /IOTCONNECT command; the device acks it, regenerates the DeepSt
 | `zones.json` | Booth zone polygon, counting line and thresholds (normalised 0..1). Updated by `set_roi` / `set_line` commands |
 | `cfg_mqtt.txt` | nvmsgbroker MQTT settings (credentials if your broker needs them) |
 | `start_arena.sh` / `stop_arena.sh` | One-command start (broker, snap socket, agent) and stop |
-| `preflight.sh` | Booth-morning checklist: DeepStream, models, engines, sample streams, camera, broker, sudo, snap |
+| `preflight.sh` | Pre-run checklist: DeepStream, models, engines, sample streams, camera, broker, sudo, snap |
 | `files/icam540-arena-device-template.json` | /IOTCONNECT device template: 71 attributes, 35 commands (47 + 23 for the arena, the rest for the [ask-the-camera](../advantech-icam540/ask-the-camera/) VLM narrator that shares the device) |
 | `files/icam540-arena-dashboard-template.json` | /IOTCONNECT dashboard export (78 widgets; the "ASK THE CAMERA" section at the bottom belongs to the narrator) |
 | `tools/make_templates.py` | Regenerates both template files |
@@ -74,7 +74,7 @@ sudo snap install iotconnect
 iotconnect.setup
 ```
 
-Clone this repository on the device (any path works; the scripts locate themselves):
+Clone this repository on the device (any path works; the shell files locate themselves):
 
 ```bash
 git clone https://github.com/avnet-iotconnect/iotc-python-lite-snap-examples.git
@@ -84,9 +84,9 @@ cd iotc-python-lite-snap-examples/examples/advantech-icam540-vision-arena
 
 Fix anything `preflight.sh` reports as `FAIL`. `WARN` lines are fine for a first run.
 
-### Build the TensorRT engines before the show
+### Build the TensorRT engines ahead of time
 
-The first start of any model/precision/batch combination makes TensorRT build an engine, which takes minutes on an Orin NX. Do it the day before, not at the booth:
+The first start of any model/precision/batch combination makes TensorRT build an engine, which takes minutes on an Orin NX. Do it once, before you need the camera:
 
 ```bash
 # fp32 batch 1 is what the stock image already has; fp16 is the one you want for the "precision" button
