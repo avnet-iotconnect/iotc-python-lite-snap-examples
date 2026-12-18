@@ -65,7 +65,7 @@ echo SNAP_REEXEC=0 | sudo tee -a /etc/environment; echo 'export SNAP_REEXEC=0' |
 sudo mkdir -p /etc/systemd/system/snapd.service.d && printf '[Service]\nEnvironment=SNAP_REEXEC=0\n' | sudo tee /etc/systemd/system/snapd.service.d/no-reexec.conf; sudo systemctl daemon-reload; sudo systemctl restart snapd
 sudo snap install iotconnect && sudo iotconnect.setup        # device credentials from the portal
 # this demo
-git clone -b icam540-ask-the-camera https://github.com/avnet-iotconnect/iotc-python-lite-snap-examples.git
+git clone https://github.com/avnet-iotconnect/iotc-python-lite-snap-examples.git
 cd iotc-python-lite-snap-examples/examples/advantech-icam540/ask-the-camera
 ./setup_vlm.sh                 # Ollama + qwen3-vl:2b-instruct, GPU runner, memory settings (minutes)
 ./install_service.sh           # vlm-narrator.service + the snap socket as a boot service
