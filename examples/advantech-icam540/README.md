@@ -2,6 +2,10 @@
 
 This demo enables DeepStream message output (nvmsgconv + nvmsgbroker), publishes detections to MQTT, and forwards those messages into the /IOTCONNECT snap socket.
 
+<p align="center"><img src="media/icam-540.png" width="280" alt="The Advantech iCAM-540 industrial AI camera: the ICAM-540-30W with its 12 mm motorised lens and ring of white LEDs in front, the C-mount ICAM-540-3CN behind">&nbsp;&nbsp;&nbsp;&nbsp;<img src="media/icam-540-front.jpg" width="196" alt="The C-mount ICAM-540-3CN from the front"></p>
+
+The camera is the [Advantech iCAM-540](https://www.advantech.com/en-us/products/ce666c81-b9fc-4675-b7aa-0c16ce758636/icam-540/mod_090d1ba9-cea5-4fb1-98ab-9029aeb0a7e7): an NVIDIA Jetson Orin NX (8 GB) in a rugged housing behind an 8 MP Sony IMX334 sensor, with JetPack and DeepStream preinstalled. It comes with a motorised 12 mm or 4.4 mm lens and a ring of white LEDs (ICAM-540-30W / -31W) or with a C-mount (ICAM-540-3CN). Gigabit Ethernet and 19 to 24 V DC arrive on M12 connectors; HDMI 2.0 and USB 3.0 are there for setup ([datasheet](https://advdownload.advantech.com/productfile/PIS/ICAM-540/file/ICAM-540-Industrial-AI-Camera_DS%28091224%2920240912092503.pdf); photos by Advantech).
+
 > Looking for the booth demo? See [advantech-icam540-vision-arena](../advantech-icam540-vision-arena/) for multi-stream load control, booth visitor analytics and a ready-made dashboard built on the same bridge.
 >
 > Looking for the VLM demo? See [ask-the-camera](./ask-the-camera/): a 2B vision-language model narrates the booth, answers questions and evaluates alert rules from the cloud, streams video into /IOTCONNECT over KVS, with a booth web page fed by the /IOTCONNECT API.

@@ -4,6 +4,10 @@ A 2-billion-parameter vision-language model (VLM) runs on the Advantech iCAM-540
 
 Status: **validated end to end on the iCAM-540 (Orin NX 8 GB, JetPack 6.2) on 2026-10-09**, with the booth page running both on the camera and on an EC2 instance.
 
+<p align="center"><img src="../media/icam-540.png" width="300" alt="The Advantech iCAM-540 industrial AI camera: the ICAM-540-30W with its 12 mm motorised lens and ring of white LEDs in front, the C-mount ICAM-540-3CN behind"></p>
+
+The hardware is an [Advantech iCAM-540](https://www.advantech.com/en-us/products/ce666c81-b9fc-4675-b7aa-0c16ce758636/icam-540/mod_090d1ba9-cea5-4fb1-98ab-9029aeb0a7e7) industrial AI camera, model ICAM-540-30W on the bench: NVIDIA Jetson Orin NX with 8 GB, an 8 MP Sony IMX334 rolling-shutter sensor, a 12 mm variable-focus lens behind a ring of eight programmable white LEDs, Gigabit Ethernet and 19 to 24 V DC on M12 connectors, HDMI 2.0, USB 3.0, trigger and digital I/O, in an IP54 housing of 79.5 x 121 x 62.9 mm ([datasheet](https://advdownload.advantech.com/productfile/PIS/ICAM-540/file/ICAM-540-Industrial-AI-Camera_DS%28091224%2920240912092503.pdf)). The product photos in this document are Advantech's.
+
 ![The booth page: live picture, today's story, what the camera sees, Q&A, alerts, charts, timeline](media/shot_booth.png)
 
 ## 1. What the demo does
@@ -56,6 +60,10 @@ Two agents share the device, the template and the snap's command socket: this na
 4. For the booth page you need a **solution key** (Settings > Key Vault) and the account's **CPID / environment** (`poc` / `aws` on the bring-up account).
 
 ### 3.2 On the camera
+
+<p align="center"><img src="../media/icam-540-top.jpg" width="440" alt="The top panel of the iCAM-540: Recovery and Reset buttons and the LAN, F1, status and power LEDs"></p>
+
+The top panel has the **Recovery** button (hold it while applying power to put the Orin into USB recovery mode for reflashing), the **Reset** button and the LAN, F1, status and power LEDs. Power with digital I/O and Ethernet are the two M12 connectors on the bottom, the only two cables the booth needs; HDMI and USB are for setup.
 
 ```bash
 # once, on the HDMI console (the image ships without SSH host keys)

@@ -7,6 +7,10 @@ A booth demo for the **Advantech iCAM-540** (NVIDIA Jetson Orin) that does two t
 
 Everything runs in one always-on Python agent (`icam540_arena.py`) that talks to the /IOTCONNECT Snap over its UNIX sockets. No SDK code, no cloud credentials in the app.
 
+<p align="center"><img src="../advantech-icam540/media/icam-540.png" width="280" alt="The Advantech iCAM-540 industrial AI camera: the ICAM-540-30W with its 12 mm motorised lens and ring of white LEDs in front, the C-mount ICAM-540-3CN behind"></p>
+
+The camera: an [Advantech iCAM-540](https://www.advantech.com/en-us/products/ce666c81-b9fc-4675-b7aa-0c16ce758636/icam-540/mod_090d1ba9-cea5-4fb1-98ab-9029aeb0a7e7), NVIDIA Jetson Orin NX with 8 GB behind an 8 MP Sony IMX334 sensor, a 12 mm motorised lens with a ring of white LEDs on the ICAM-540-30W used here, Gigabit Ethernet and 19 to 24 V DC on M12 connectors, JetPack and DeepStream preinstalled ([datasheet](https://advdownload.advantech.com/productfile/PIS/ICAM-540/file/ICAM-540-Industrial-AI-Camera_DS%28091224%2920240912092503.pdf); photo by Advantech).
+
 ```
  camera + N looping videos --> deepstream-app (PeopleNet/ResNet10 + NvDCF + nvdsanalytics)
                                    |  nvmsgbroker (MQTT, every 3rd frame)      | **PERF lines (pty)
