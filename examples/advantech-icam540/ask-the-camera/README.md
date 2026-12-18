@@ -19,6 +19,10 @@ Talk track: show the caption updating; type a question (Enter sends) and watch t
 
 ## 2. How it fits together
 
+![Architecture: the camera's narrator, Ollama, snap and KVS master; /IOTCONNECT and Kinesis Video Streams; the booth page on EC2; browsers at the booth](media/architecture.svg)
+
+<details><summary>Text version of the diagram</summary>
+
 ```
  iCAM-540 (Orin NX 8 GB, JetPack 6.2)                                  cloud
  +--------------------------------------------------------------+
@@ -37,6 +41,8 @@ Talk track: show the caption updating; type a question (Enter sends) and watch t
  booth_site.py on EC2 (or on the camera): the show page  <-----------------------------+ commands, KVS viewer kit)
      http://<address>/   browsers at the booth, the HDMI kiosk, phones on the LAN
 ```
+
+</details>
 
 Two agents share the device, the template and the snap's command socket: this narrator and the [Vision Arena](../../advantech-icam540-vision-arena/) DeepStream agent. Each ignores, without an ack, the commands the other owns.
 
@@ -82,6 +88,10 @@ Power and network are all the camera needs; no monitor, keyboard or login. At bo
 
 ### 3.5 Show-day checklist
 
+[![The 6x4 in booth card: what the demo does, with QR codes for the camera, the source and the AWS Marketplace listing](media/booth_card.png)](../../advantech-icam540-vision-arena/media/ICAM-540_Demo_Card_6x4in.pdf)
+
+The printable card is [`ICAM-540_Demo_Card_6x4in.pdf`](../../advantech-icam540-vision-arena/media/ICAM-540_Demo_Card_6x4in.pdf) in the Vision Arena folder; it covers both demos.
+
 - Camera: `systemctl is-active vlm-narrator kvs-webrtc ollama snap.iotconnect.socket booth-site` (all should come up on their own after power-on; give it two minutes).
 - Aim and focus: open the live view, press **Autofocus** on something with detail at booth distance (section 4.3); **Near** / **Far** nudge by 25 steps.
 - Power mode 20 W (`sudo nvpmodel -q`), temperature `tegrastats` (tj was ~77 C indoors under full load).
@@ -106,7 +116,11 @@ Live video (MJPEG, 960 px at 12 fps), caption, Q&A, alert chips, timing chips, a
 
 ### 4.3 Lens, focus, zoom
 
-The built-in 12 mm lens has a motorised focus and no optical zoom. Its V4L2 controls are undocumented; learned on the camera: `lens_home=1` homes the stepper (nothing moves until that has happened once per boot, and the stock image never does it, so a fresh unit is out of focus), `focus_distance=N` is a relative move of N steps, `focus_zoom` is the direction (1 toward 2294, 0 toward 0), `lens_position` reads back the target, ~2 ms per step. Autofocus sweeps in 100-step moves measuring sharpness (Tenengrad after a 2x downscale and a 3x3 blur: plain Laplacian variance measures the sensor noise at indoor gain and peaks at the wrong end of the range), refines in 20-step moves and parks at the peak, which is only ~200 steps wide (around 2100 for a bench 1 to 2 m away). It needs detail in the centre of the frame and a still scene; `focus refine` (Refine button) searches only around the current position in about 6 s, for when the scene or distance changed a little. Focus is one distance: with a 12 mm lens wide open, a visitor at 1 m and the booth wall at 3 m cannot both be sharp, so focus on where people stand.
+The built-in 12 mm lens has a motorised focus and no optical zoom. Its V4L2 controls are undocumented; learned on the camera: `lens_home=1` homes the stepper (nothing moves until that has happened once per boot, and the stock image never does it, so a fresh unit is out of focus), `focus_distance=N` is a relative move of N steps, `focus_zoom` is the direction (1 toward 2294, 0 toward 0), `lens_position` reads back the target, ~2 ms per step. Autofocus sweeps in 100-step moves measuring sharpness (Tenengrad after a 2x downscale and a 3x3 blur: plain Laplacian variance measures the sensor noise at indoor gain and peaks at the wrong end of the range), refines in 20-step moves and parks at the peak, which is only ~200 steps wide (around 2100 for a bench 1 to 2 m away).
+
+![Sharpness against lens position during an autofocus sweep: flat until 1900, a narrow peak at 2140, blurry again at the end stop](media/focus_sweep.svg)
+
+It needs detail in the centre of the frame and a still scene; `focus refine` (Refine button) searches only around the current position in about 6 s, for when the scene or distance changed a little. Focus is one distance: with a 12 mm lens wide open, a visitor at 1 m and the booth wall at 3 m cannot both be sharp, so focus on where people stand.
 
 **Zoom** has two tiers, both applying to the live view and to what the model sees. Up to 2x it is a centre crop of the 1080p stream. From 2.7x the sensor itself switches to its 1408x1080 mode, which is a native-resolution window into the 3840x2160 sensor (the 1080p mode is the whole field downscaled): measured on the camera, that window carries about twice the detail of the same field cropped out of the 1080p stream, close to a true 4K crop, so 2.7x costs no resolution; 3.5x and 4x crop a little on top of it. Steps are 1, 1.5, 2, 2.7, 3.5 and 4. The switch restarts the capture stream for about a second. The zoom is saved to `.zoom` and restored at the next start (`VLM_ZOOM=saved`, the default), like the focus position.
 
@@ -121,6 +135,8 @@ A standard-library Python server holds the portal credentials (`/etc/default/boo
 - **State** every 3 s from the newest message in the recent-history feed, by the device's own `ts` (the "latest telemetry" endpoint returned minutes-old, inconsistent snapshots for this device; the history feed is in order and within a second). Attribute names and a fallback come from the latest endpoint.
 - **Video**: a WebRTC viewer of the camera's KVS channel, using the viewer kit from `GET /Device/client-streaming-url?isWebRTC=true` (what the portal's tab uses); the server signs the signaling URL (SigV4) and hands the page only that and the TURN servers. `?source=direct` or the "direct" button uses the camera's MJPEG when the page is served on the camera's network.
 - **Commands**: `POST /template-command/device/{guid}/send` for `ask`, `set_alert`, `clear_alerts`, `vlm_pause`, `vlm_resume`, `vlm_ping`, `vlm_interval`, `vlm_max_tokens`, `vlm_zoom`, `vlm_focus`, `status`, `ping`, `reset_counts`, `preset booth`. Enter sends. The Zoom −/+, Autofocus, Near and Far buttons send `vlm_zoom` / `vlm_focus` through the cloud, and a header pill shows the camera's reported zoom and lens position (`zoom`, `lens_pos`, `focus_score`, `focusing` are telemetry attributes). No login on the page: anyone who reaches it can ask and set rules, which is the intent at a booth.
+![The Today panel: plain-language summary, stats, per-hour bars and quick questions](media/today_panel.png)
+
 - **Today**: at start the server rebuilds the day from `POST /Telemetry/device/{uniqueId}/attribute-history` since local midnight (500 messages a page, about a second a page) and keeps appending. The page shows a plain-language summary (looks, people seen, visits, peak, busiest hour, questions, alerts, the scenes most of the day looked like), per-hour bars, and tabs with scenes, visits, questions and alerts. Questions about the day (today, so far, earlier, how many people, busiest, questions asked, alerts) are answered from this log and marked so; the four quick buttons ask the common ones.
 
 ## 5. Commands and telemetry
@@ -209,4 +225,4 @@ What the first run on real hardware changed in the scaffold:
 | `install_tunnel.sh` | public address for the show page through a Cloudflare quick tunnel |
 | `aws/deploy_ec2.sh` | the show page in your AWS account |
 | `bringup_report.sh`, `bringup_report.txt` | one-shot inventory of the camera's software stack, and the one from the bring-up unit |
-| `media/` | screenshots |
+| `media/` | screenshots (`shot_booth.png`, `shot_liveview.png`, `today_panel.png`), the architecture diagram (`architecture.svg`), the autofocus sweep chart (`focus_sweep.svg`), the booth card (`booth_card.png`) |
